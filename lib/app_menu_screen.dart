@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'aplikasi_quiz/app.dart';
+import 'aplikasi_quiz/services/database_service.dart';
 import 'aplikasi_elektro/firebase/home_screen.dart';
 import 'aplikasi_yolo/yolo.dart';
 
@@ -8,6 +10,19 @@ class AppMenuScreen extends StatelessWidget {
 
   void _openApp(BuildContext context, Widget screen) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  }
+
+  Future<void> _openQuizApp(BuildContext context) async {
+    try {
+      await DatabaseService.instance.database;
+      if (!context.mounted) return;
+      _openApp(context, const QuizPboApp());
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal membuka aplikasi Quiz: $error')),
+      );
+    }
   }
 
   @override
@@ -56,6 +71,15 @@ class AppMenuScreen extends StatelessWidget {
                         'Dashboard, riwayat, dan data pemantauan listrik.',
                     icon: Icons.electric_meter,
                     onTap: () => _openApp(context, const HomeScreen()),
+                  ),
+                  const SizedBox(height: 16),
+                  _AppMenuItem(
+                    number: '3',
+                    title: 'Aplikasi Quiz PBO',
+                    subtitle:
+                        'Kuis pemrograman dengan role admin dan pengguna.',
+                    icon: Icons.quiz_outlined,
+                    onTap: () => _openQuizApp(context),
                   ),
                 ],
               ),
