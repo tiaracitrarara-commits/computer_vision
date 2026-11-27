@@ -13,7 +13,8 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final _firestore = FirestoreService();
   final _auth = AuthService();
@@ -57,9 +58,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         _dashboardEndDate.day == end.day;
   }
 
-  bool get _hasActiveDashboardFilter => !_isDashboardDefaultMonth || _dashboardStatus != null;
+  bool get _hasActiveDashboardFilter =>
+      !_isDashboardDefaultMonth || _dashboardStatus != null;
 
-  bool get _hasActiveFilter => _selectedStatus != null || _startDate != null || _endDate != null;
+  bool get _hasActiveFilter =>
+      _selectedStatus != null || _startDate != null || _endDate != null;
 
   String get _filterSummary {
     final parts = <String>[];
@@ -122,9 +125,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         const SnackBar(content: Text('Data berhasil ditambahkan')),
       );
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal menambah data: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Gagal menambah data: $e')));
     }
   }
 
@@ -160,8 +163,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
 
     var filtered = data.where((m) {
-      final isInDateRange = !m.tanggal.isBefore(start) && !m.tanggal.isAfter(end);
-      final isStatusMatch = _dashboardStatus == null || m.status == _dashboardStatus;
+      final isInDateRange =
+          !m.tanggal.isBefore(start) && !m.tanggal.isAfter(end);
+      final isStatusMatch =
+          _dashboardStatus == null || m.status == _dashboardStatus;
       return isInDateRange && isStatusMatch;
     }).toList();
 
@@ -194,7 +199,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 setModalState(() {
                   tempStart = DateTime(picked.year, picked.month, picked.day);
                   if (tempStart.isAfter(tempEnd)) {
-                    tempEnd = DateTime(picked.year, picked.month, picked.day, 23, 59, 59);
+                    tempEnd = DateTime(
+                      picked.year,
+                      picked.month,
+                      picked.day,
+                      23,
+                      59,
+                      59,
+                    );
                   }
                 });
               }
@@ -209,7 +221,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               );
               if (picked != null) {
                 setModalState(() {
-                  tempEnd = DateTime(picked.year, picked.month, picked.day, 23, 59, 59);
+                  tempEnd = DateTime(
+                    picked.year,
+                    picked.month,
+                    picked.day,
+                    23,
+                    59,
+                    59,
+                  );
                   if (tempEnd.isBefore(tempStart)) {
                     tempStart = DateTime(picked.year, picked.month, picked.day);
                   }
@@ -233,7 +252,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 24),
-                  const Text('Status', style: TextStyle(fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Status',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -242,40 +264,49 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ChoiceChip(
                         label: const Text('Semua'),
                         selected: tempStatus == null,
-                        onSelected: (_) => setModalState(() => tempStatus = null),
+                        onSelected: (_) =>
+                            setModalState(() => tempStatus = null),
                       ),
                       ChoiceChip(
                         label: const Text('Normal'),
                         selected: tempStatus == 'normal',
                         backgroundColor: Colors.green[100],
                         selectedColor: Colors.green[300],
-                        onSelected: (_) => setModalState(() => tempStatus = 'normal'),
+                        onSelected: (_) =>
+                            setModalState(() => tempStatus = 'normal'),
                       ),
                       ChoiceChip(
                         label: const Text('Warning'),
                         selected: tempStatus == 'warning',
                         backgroundColor: Colors.orange[100],
                         selectedColor: Colors.orange[300],
-                        onSelected: (_) => setModalState(() => tempStatus = 'warning'),
+                        onSelected: (_) =>
+                            setModalState(() => tempStatus = 'warning'),
                       ),
                       ChoiceChip(
                         label: const Text('Error'),
                         selected: tempStatus == 'error',
                         backgroundColor: Colors.red[100],
                         selectedColor: Colors.red[300],
-                        onSelected: (_) => setModalState(() => tempStatus = 'error'),
+                        onSelected: (_) =>
+                            setModalState(() => tempStatus = 'error'),
                       ),
                     ],
                   ),
                   const SizedBox(height: 24),
-                  const Text('Periode', style: TextStyle(fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Periode',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
                       Expanded(
                         child: OutlinedButton(
                           onPressed: pickStartDate,
-                          child: Text(DateFormat('dd MMM yyyy').format(tempStart)),
+                          child: Text(
+                            DateFormat('dd MMM yyyy').format(tempStart),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -284,7 +315,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       Expanded(
                         child: OutlinedButton(
                           onPressed: pickEndDate,
-                          child: Text(DateFormat('dd MMM yyyy').format(tempEnd)),
+                          child: Text(
+                            DateFormat('dd MMM yyyy').format(tempEnd),
+                          ),
                         ),
                       ),
                     ],
@@ -366,7 +399,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   const SizedBox(height: 24),
 
                   // Status Filter
-                  const Text('Status', style: TextStyle(fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Status',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -375,28 +411,32 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       ChoiceChip(
                         label: const Text('Semua'),
                         selected: tempStatus == null,
-                        onSelected: (_) => setModalState(() => tempStatus = null),
+                        onSelected: (_) =>
+                            setModalState(() => tempStatus = null),
                       ),
                       ChoiceChip(
                         label: const Text('Normal'),
                         selected: tempStatus == 'normal',
                         backgroundColor: Colors.green[100],
                         selectedColor: Colors.green[300],
-                        onSelected: (_) => setModalState(() => tempStatus = 'normal'),
+                        onSelected: (_) =>
+                            setModalState(() => tempStatus = 'normal'),
                       ),
                       ChoiceChip(
                         label: const Text('Warning'),
                         selected: tempStatus == 'warning',
                         backgroundColor: Colors.orange[100],
                         selectedColor: Colors.orange[300],
-                        onSelected: (_) => setModalState(() => tempStatus = 'warning'),
+                        onSelected: (_) =>
+                            setModalState(() => tempStatus = 'warning'),
                       ),
                       ChoiceChip(
                         label: const Text('Error'),
                         selected: tempStatus == 'error',
                         backgroundColor: Colors.red[100],
                         selectedColor: Colors.red[300],
-                        onSelected: (_) => setModalState(() => tempStatus = 'error'),
+                        onSelected: (_) =>
+                            setModalState(() => tempStatus = 'error'),
                       ),
                     ],
                   ),
@@ -404,7 +444,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   const SizedBox(height: 24),
 
                   // Periode Tanggal
-                  const Text('Periode', style: TextStyle(fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Periode',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -438,7 +481,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               context: context,
                               initialDate: tempEnd ?? DateTime.now(),
                               firstDate: DateTime(2020),
-                              lastDate: DateTime.now().add(const Duration(days: 1)),
+                              lastDate: DateTime.now().add(
+                                const Duration(days: 1),
+                              ),
                             );
                             if (picked != null) {
                               setModalState(() => tempEnd = picked);
@@ -509,32 +554,39 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () async {
+              final navigator = Navigator.of(context);
               final confirm = await showDialog<bool>(
                 context: context,
                 builder: (context) => AlertDialog(
                   title: const Text('Keluar?'),
                   content: const Text('Anda akan keluar dari akun.'),
                   actions: [
-                    TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: const Text('Batal'),
+                    ),
                     TextButton(
                       onPressed: () => Navigator.pop(context, true),
-                      child: const Text('Keluar', style: TextStyle(color: Colors.red)),
+                      child: const Text(
+                        'Keluar',
+                        style: TextStyle(color: Colors.red),
+                      ),
                     ),
                   ],
                 ),
               );
-              if (confirm == true) await _auth.signOut();
+              if (confirm == true) {
+                await _auth.signOut();
+                if (!mounted) return;
+                navigator.popUntil((route) => route.isFirst);
+              }
             },
           ),
         ],
       ),
       body: TabBarView(
         controller: _tabController,
-        children: [
-          _buildDashboardTab(),
-          _buildRiwayatTab(),
-          _buildTambahTab(),
-        ],
+        children: [_buildDashboardTab(), _buildRiwayatTab(), _buildTambahTab()],
       ),
     );
   }
@@ -554,8 +606,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
               if (_hasActiveDashboardFilter)
                 TextButton.icon(
-                  icon: const Icon(Icons.restart_alt, size: 18, color: Colors.redAccent),
-                  label: const Text('Bulan Ini', style: TextStyle(color: Colors.redAccent)),
+                  icon: const Icon(
+                    Icons.restart_alt,
+                    size: 18,
+                    color: Colors.redAccent,
+                  ),
+                  label: const Text(
+                    'Bulan Ini',
+                    style: TextStyle(color: Colors.redAccent),
+                  ),
                   onPressed: _resetDashboardToCurrentMonth,
                 ),
               TextButton.icon(
@@ -591,29 +650,39 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.insights_outlined, size: 72, color: Colors.grey),
+                      const Icon(
+                        Icons.insights_outlined,
+                        size: 72,
+                        color: Colors.grey,
+                      ),
                       const SizedBox(height: 16),
                       Text(
                         'Belum ada data untuk dashboard',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: Colors.grey[700],
-                            ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(color: Colors.grey[700]),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         _dashboardFilterSummary,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Colors.grey[600],
-                            ),
+                          color: Colors.grey[600],
+                        ),
                       ),
                     ],
                   ),
                 );
               }
 
-              final totalKwh = measurements.fold<double>(0, (sum, m) => sum + m.kwh);
-              final averageVoltage = measurements.fold<double>(0, (sum, m) => sum + m.tegangan) / measurements.length;
-              final averageCurrent = measurements.fold<double>(0, (sum, m) => sum + m.arus) / measurements.length;
+              final totalKwh = measurements.fold<double>(
+                0,
+                (sum, m) => sum + m.kwh,
+              );
+              final averageVoltage =
+                  measurements.fold<double>(0, (sum, m) => sum + m.tegangan) /
+                  measurements.length;
+              final averageCurrent =
+                  measurements.fold<double>(0, (sum, m) => sum + m.arus) /
+                  measurements.length;
 
               return SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
@@ -633,7 +702,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             const SizedBox(height: 4),
                             Text(
                               _dashboardFilterSummary,
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: Colors.grey[600]),
                             ),
                             const SizedBox(height: 16),
                             Wrap(
@@ -647,12 +717,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                 ),
                                 _buildSummaryTile(
                                   title: 'Rata-rata Tegangan',
-                                  value: '${averageVoltage.toStringAsFixed(1)} V',
+                                  value:
+                                      '${averageVoltage.toStringAsFixed(1)} V',
                                   icon: Icons.electric_meter,
                                 ),
                                 _buildSummaryTile(
                                   title: 'Rata-rata Arus',
-                                  value: '${averageCurrent.toStringAsFixed(2)} A',
+                                  value:
+                                      '${averageCurrent.toStringAsFixed(2)} A',
                                   icon: Icons.power,
                                 ),
                               ],
@@ -675,7 +747,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             const SizedBox(height: 4),
                             Text(
                               'Data ditampilkan sesuai filter dashboard.',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: Colors.grey[600]),
                             ),
                             const SizedBox(height: 16),
                             SizedBox(
@@ -687,16 +760,26 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                     bottomTitles: AxisTitles(
                                       sideTitles: SideTitles(
                                         showTitles: true,
-                                        interval: measurements.length > 8 ? (measurements.length / 6).ceilToDouble() : 1,
+                                        interval: measurements.length > 8
+                                            ? (measurements.length / 6)
+                                                  .ceilToDouble()
+                                            : 1,
                                         getTitlesWidget: (value, meta) {
                                           final index = value.toInt();
-                                          if (index < 0 || index >= measurements.length) return const Text('');
-                                          final date = measurements[index].tanggal;
+                                          if (index < 0 ||
+                                              index >= measurements.length)
+                                            return const Text('');
+                                          final date =
+                                              measurements[index].tanggal;
                                           return Padding(
-                                            padding: const EdgeInsets.only(top: 6),
+                                            padding: const EdgeInsets.only(
+                                              top: 6,
+                                            ),
                                             child: Text(
                                               DateFormat('dd/MM').format(date),
-                                              style: const TextStyle(fontSize: 10),
+                                              style: const TextStyle(
+                                                fontSize: 10,
+                                              ),
                                             ),
                                           );
                                         },
@@ -704,16 +787,28 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                                       ),
                                     ),
                                     leftTitles: const AxisTitles(
-                                      sideTitles: SideTitles(showTitles: true, reservedSize: 40),
+                                      sideTitles: SideTitles(
+                                        showTitles: true,
+                                        reservedSize: 40,
+                                      ),
                                     ),
-                                    topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                    rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                                    topTitles: const AxisTitles(
+                                      sideTitles: SideTitles(showTitles: false),
+                                    ),
+                                    rightTitles: const AxisTitles(
+                                      sideTitles: SideTitles(showTitles: false),
+                                    ),
                                   ),
                                   borderData: FlBorderData(show: true),
                                   lineBarsData: [
                                     LineChartBarData(
-                                      spots: measurements.asMap().entries.map((e) {
-                                        return FlSpot(e.key.toDouble(), e.value.kwh);
+                                      spots: measurements.asMap().entries.map((
+                                        e,
+                                      ) {
+                                        return FlSpot(
+                                          e.key.toDouble(),
+                                          e.value.kwh,
+                                        );
                                       }).toList(),
                                       isCurved: true,
                                       color: Colors.amber,
@@ -767,7 +862,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   const SizedBox(height: 4),
                   Text(
                     value,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ],
               ),
@@ -779,185 +877,224 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Widget _buildRiwayatTab() {
-  return Column(
-    children: [
-      // Header filter – SELALU TAMPIL
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Riwayat ($_filterSummary)',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-            if (_hasActiveFilter)
-              TextButton.icon(
-                icon: const Icon(Icons.clear, size: 18, color: Colors.redAccent),
-                label: const Text('Clear', style: TextStyle(color: Colors.redAccent)),
-                onPressed: _clearAllFilters,
-              ),
-            TextButton.icon(
-              icon: const Icon(Icons.filter_list, size: 20),
-              label: const Text('Filter'),
-              onPressed: _showFilterBottomSheet,
-            ),
-          ],
-        ),
-      ),
-
-      // Isi daftar atau pesan kosong
-      Expanded(
-        child: StreamBuilder<List<Measurement>>(
-          stream: _firestore.getMeasurements(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-
-            if (snapshot.hasError) {
-              return Center(
+    return Column(
+      children: [
+        // Header filter – SELALU TAMPIL
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: Row(
+            children: [
+              Expanded(
                 child: Text(
-                  'Terjadi kesalahan: ${snapshot.error}',
-                  style: const TextStyle(color: Colors.red),
-                  textAlign: TextAlign.center,
+                  'Riwayat ($_filterSummary)',
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
-              );
-            }
-
-            var measurements = snapshot.data ?? [];
-
-            // Terapkan filter
-            if (_selectedStatus != null) {
-              measurements = measurements.where((m) => m.status == _selectedStatus).toList();
-            }
-            if (_startDate != null) {
-              final start = DateTime(_startDate!.year, _startDate!.month, _startDate!.day);
-              measurements = measurements.where((m) => !m.tanggal.isBefore(start)).toList();
-            }
-            if (_endDate != null) {
-              final end = DateTime(_endDate!.year, _endDate!.month, _endDate!.day, 23, 59, 59);
-              measurements = measurements.where((m) => !m.tanggal.isAfter(end)).toList();
-            }
-
-            // Urutkan terbaru ke terlama
-            measurements.sort((a, b) => b.tanggal.compareTo(a.tanggal));
-
-            if (measurements.isEmpty) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.filter_list_off,
-                      size: 72,
-                      color: Colors.grey,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Tidak ada data sesuai filter',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: Colors.grey[700],
-                          ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _filterSummary,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.grey[600],
-                          ),
-                    ),
-                    if (!_hasActiveFilter) ...[
-                      const SizedBox(height: 16),
-                      const Text(
-                        '(Belum ada pengukuran yang tercatat sama sekali)',
-                        style: TextStyle(color: Colors.grey),
-                      ),
-                    ],
-                  ],
+              ),
+              if (_hasActiveFilter)
+                TextButton.icon(
+                  icon: const Icon(
+                    Icons.clear,
+                    size: 18,
+                    color: Colors.redAccent,
+                  ),
+                  label: const Text(
+                    'Clear',
+                    style: TextStyle(color: Colors.redAccent),
+                  ),
+                  onPressed: _clearAllFilters,
                 ),
-              );
-            }
+              TextButton.icon(
+                icon: const Icon(Icons.filter_list, size: 20),
+                label: const Text('Filter'),
+                onPressed: _showFilterBottomSheet,
+              ),
+            ],
+          ),
+        ),
 
-            return ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              itemCount: measurements.length,
-              itemBuilder: (context, index) {
-                final m = measurements[index];
-                return Card(
-                  margin: const EdgeInsets.symmetric(vertical: 5),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: m.status == 'normal'
-                          ? Colors.green
-                          : m.status == 'warning'
-                              ? Colors.orange
-                              : Colors.red,
-                      child: Text(m.status[0].toUpperCase()),
-                    ),
-                    title: Text('${m.perangkat} - ${m.kwh.toStringAsFixed(2)} kWh'),
-                    subtitle: Text(DateFormat('dd MMM yyyy • HH:mm').format(m.tanggal)),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.edit, color: Colors.blue),
-                          onPressed: () {
-                            showDialog(
-                              context: context,
-                              builder: (_) => EditMeasurementDialog(
-                                measurement: m,
-                                onSave: (updated) async {
-                                  await _firestore.updateMeasurement(m.id!, updated);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Data berhasil diupdate')),
-                                  );
-                                },
-                              ),
-                            );
-                          },
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.delete, color: Colors.red),
-                          onPressed: () async {
-                            final confirm = await showDialog<bool>(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: const Text('Hapus?'),
-                                content: const Text('Data ini akan dihapus permanen.'),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(context, false),
-                                    child: const Text('Batal'),
-                                  ),
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(context, true),
-                                    child: const Text('Hapus', style: TextStyle(color: Colors.red)),
-                                  ),
-                                ],
-                              ),
-                            );
-                            if (confirm == true) {
-                              await _firestore.deleteMeasurement(m.id!);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Data dihapus')),
-                              );
-                            }
-                          },
-                        ),
-                      ],
-                    ),
+        // Isi daftar atau pesan kosong
+        Expanded(
+          child: StreamBuilder<List<Measurement>>(
+            stream: _firestore.getMeasurements(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              if (snapshot.hasError) {
+                return Center(
+                  child: Text(
+                    'Terjadi kesalahan: ${snapshot.error}',
+                    style: const TextStyle(color: Colors.red),
+                    textAlign: TextAlign.center,
                   ),
                 );
-              },
-            );
-          },
+              }
+
+              var measurements = snapshot.data ?? [];
+
+              // Terapkan filter
+              if (_selectedStatus != null) {
+                measurements = measurements
+                    .where((m) => m.status == _selectedStatus)
+                    .toList();
+              }
+              if (_startDate != null) {
+                final start = DateTime(
+                  _startDate!.year,
+                  _startDate!.month,
+                  _startDate!.day,
+                );
+                measurements = measurements
+                    .where((m) => !m.tanggal.isBefore(start))
+                    .toList();
+              }
+              if (_endDate != null) {
+                final end = DateTime(
+                  _endDate!.year,
+                  _endDate!.month,
+                  _endDate!.day,
+                  23,
+                  59,
+                  59,
+                );
+                measurements = measurements
+                    .where((m) => !m.tanggal.isAfter(end))
+                    .toList();
+              }
+
+              // Urutkan terbaru ke terlama
+              measurements.sort((a, b) => b.tanggal.compareTo(a.tanggal));
+
+              if (measurements.isEmpty) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.filter_list_off,
+                        size: 72,
+                        color: Colors.grey,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Tidak ada data sesuai filter',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(color: Colors.grey[700]),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _filterSummary,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                      if (!_hasActiveFilter) ...[
+                        const SizedBox(height: 16),
+                        const Text(
+                          '(Belum ada pengukuran yang tercatat sama sekali)',
+                          style: TextStyle(color: Colors.grey),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              }
+
+              return ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                itemCount: measurements.length,
+                itemBuilder: (context, index) {
+                  final m = measurements[index];
+                  return Card(
+                    margin: const EdgeInsets.symmetric(vertical: 5),
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: m.status == 'normal'
+                            ? Colors.green
+                            : m.status == 'warning'
+                            ? Colors.orange
+                            : Colors.red,
+                        child: Text(m.status[0].toUpperCase()),
+                      ),
+                      title: Text(
+                        '${m.perangkat} - ${m.kwh.toStringAsFixed(2)} kWh',
+                      ),
+                      subtitle: Text(
+                        DateFormat('dd MMM yyyy • HH:mm').format(m.tanggal),
+                      ),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.edit, color: Colors.blue),
+                            onPressed: () {
+                              showDialog(
+                                context: context,
+                                builder: (_) => EditMeasurementDialog(
+                                  measurement: m,
+                                  onSave: (updated) async {
+                                    await _firestore.updateMeasurement(
+                                      m.id!,
+                                      updated,
+                                    );
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Data berhasil diupdate'),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              );
+                            },
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.delete, color: Colors.red),
+                            onPressed: () async {
+                              final confirm = await showDialog<bool>(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: const Text('Hapus?'),
+                                  content: const Text(
+                                    'Data ini akan dihapus permanen.',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, false),
+                                      child: const Text('Batal'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, true),
+                                      child: const Text(
+                                        'Hapus',
+                                        style: TextStyle(color: Colors.red),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                              if (confirm == true) {
+                                await _firestore.deleteMeasurement(m.id!);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Data dihapus')),
+                                );
+                              }
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
         ),
-      ),
-    ],
-  );
-}
+      ],
+    );
+  }
 
   Widget _buildTambahTab() {
     return SingleChildScrollView(
@@ -966,7 +1103,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: 32),
-          const Icon(Icons.electric_meter_rounded, size: 100, color: Colors.amber),
+          const Icon(
+            Icons.electric_meter_rounded,
+            size: 100,
+            color: Colors.amber,
+          ),
           const SizedBox(height: 24),
           Text(
             'Tambah Pengukuran Baru',
@@ -976,30 +1117,45 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           const SizedBox(height: 32),
           TextFormField(
             controller: _kwhController,
-            decoration: const InputDecoration(labelText: 'kWh', border: OutlineInputBorder()),
+            decoration: const InputDecoration(
+              labelText: 'kWh',
+              border: OutlineInputBorder(),
+            ),
             keyboardType: TextInputType.number,
           ),
           const SizedBox(height: 16),
           TextFormField(
             controller: _teganganController,
-            decoration: const InputDecoration(labelText: 'Tegangan (V)', border: OutlineInputBorder()),
+            decoration: const InputDecoration(
+              labelText: 'Tegangan (V)',
+              border: OutlineInputBorder(),
+            ),
             keyboardType: TextInputType.number,
           ),
           const SizedBox(height: 16),
           TextFormField(
             controller: _arusController,
-            decoration: const InputDecoration(labelText: 'Arus (A)', border: OutlineInputBorder()),
+            decoration: const InputDecoration(
+              labelText: 'Arus (A)',
+              border: OutlineInputBorder(),
+            ),
             keyboardType: TextInputType.number,
           ),
           const SizedBox(height: 16),
           TextFormField(
             controller: _perangkatController,
-            decoration: const InputDecoration(labelText: 'Nama Perangkat', border: OutlineInputBorder()),
+            decoration: const InputDecoration(
+              labelText: 'Nama Perangkat',
+              border: OutlineInputBorder(),
+            ),
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
             value: _status,
-            decoration: const InputDecoration(labelText: 'Status', border: OutlineInputBorder()),
+            decoration: const InputDecoration(
+              labelText: 'Status',
+              border: OutlineInputBorder(),
+            ),
             items: const [
               DropdownMenuItem(value: 'normal', child: Text('Normal')),
               DropdownMenuItem(value: 'warning', child: Text('Peringatan')),

@@ -11,14 +11,26 @@ void main() {
   runApp(const MainApp());
 }
 
-class MainApp extends StatefulWidget {
+class MainApp extends StatelessWidget {
   const MainApp({super.key});
 
   @override
-  State<MainApp> createState() => _MainAppState();
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: YoloScreen(),
+    );
+  }
 }
 
-class _MainAppState extends State<MainApp> {
+class YoloScreen extends StatefulWidget {
+  const YoloScreen({super.key});
+
+  @override
+  State<YoloScreen> createState() => _YoloScreenState();
+}
+
+class _YoloScreenState extends State<YoloScreen> {
   Interpreter? _interpreter;
 
   File? _image;
@@ -63,9 +75,7 @@ class _MainAppState extends State<MainApp> {
 
   Future<void> loadModel() async {
     try {
-      _interpreter = await Interpreter.fromAsset(
-        'assets/best.tflite',
-      );
+      _interpreter = await Interpreter.fromAsset('assets/best.tflite');
 
       debugPrint("=================================");
       debugPrint("MODEL LOADED");
@@ -83,8 +93,9 @@ class _MainAppState extends State<MainApp> {
 
   Future<void> loadLabels() async {
     try {
-      final data = await DefaultAssetBundle.of(context)
-          .loadString("assets/labels.txt");
+      final data = await DefaultAssetBundle.of(
+        context,
+      ).loadString("assets/labels.txt");
 
       labels = data
           .split('\n')
@@ -105,9 +116,7 @@ class _MainAppState extends State<MainApp> {
   Future<void> pickImage(ImageSource source) async {
     final picker = ImagePicker();
 
-    final XFile? picked = await picker.pickImage(
-      source: source,
-    );
+    final XFile? picked = await picker.pickImage(source: source);
 
     if (picked == null) return;
 
@@ -154,15 +163,9 @@ class _MainAppState extends State<MainApp> {
     // preprocessing harus diganti ke letterbox.
     // ==========================================================
 
-    final resized = img.copyResize(
-      image,
-      width: inputSize,
-      height: inputSize,
-    );
+    final resized = img.copyResize(image, width: inputSize, height: inputSize);
 
-    final input = Float32List(
-      1 * inputSize * inputSize * 3,
-    );
+    final input = Float32List(1 * inputSize * inputSize * 3);
 
     int index = 0;
 
@@ -208,28 +211,14 @@ class _MainAppState extends State<MainApp> {
 
     final output = List.generate(
       1,
-      (_) => List.generate(
-        7,
-        (_) => List<double>.filled(
-          numCandidates,
-          0.0,
-        ),
-      ),
+      (_) => List.generate(7, (_) => List<double>.filled(numCandidates, 0.0)),
     );
 
     // ==========================================================
     // INFERENCE
     // ==========================================================
 
-    _interpreter!.run(
-      input.reshape([
-        1,
-        inputSize,
-        inputSize,
-        3,
-      ]),
-      output,
-    );
+    _interpreter!.run(input.reshape([1, inputSize, inputSize, 3]), output);
 
     debugPrint(
       "Output shape = [${output.length}, "
@@ -347,13 +336,9 @@ class _MainAppState extends State<MainApp> {
 
     final finalDetections = nonMaxSuppression(results);
 
-    debugPrint(
-      "Raw detections : ${results.length}",
-    );
+    debugPrint("Raw detections : ${results.length}");
 
-    debugPrint(
-      "Final detections : ${finalDetections.length}",
-    );
+    debugPrint("Final detections : ${finalDetections.length}");
 
     if (!mounted) return;
 
@@ -366,17 +351,13 @@ class _MainAppState extends State<MainApp> {
   // NMS
   // ============================================================
 
-  List<Detection> nonMaxSuppression(
-    List<Detection> boxes,
-  ) {
+  List<Detection> nonMaxSuppression(List<Detection> boxes) {
     if (boxes.isEmpty) {
       return [];
     }
 
     // Urutkan confidence terbesar
-    boxes.sort(
-      (a, b) => b.confidence.compareTo(a.confidence),
-    );
+    boxes.sort((a, b) => b.confidence.compareTo(a.confidence));
 
     final List<Detection> selected = [];
 
@@ -407,41 +388,22 @@ class _MainAppState extends State<MainApp> {
   // IOU
   // ============================================================
 
-  double iou(
-    Detection a,
-    Detection b,
-  ) {
-    final double x1 = max(
-      a.left,
-      b.left,
-    );
+  double iou(Detection a, Detection b) {
+    final double x1 = max(a.left, b.left);
 
-    final double y1 = max(
-      a.top,
-      b.top,
-    );
+    final double y1 = max(a.top, b.top);
 
-    final double x2 = min(
-      a.right,
-      b.right,
-    );
+    final double x2 = min(a.right, b.right);
 
-    final double y2 = min(
-      a.bottom,
-      b.bottom,
-    );
+    final double y2 = min(a.bottom, b.bottom);
 
-    final double intersectionWidth =
-        max(0.0, x2 - x1);
+    final double intersectionWidth = max(0.0, x2 - x1);
 
-    final double intersectionHeight =
-        max(0.0, y2 - y1);
+    final double intersectionHeight = max(0.0, y2 - y1);
 
-    final double intersection =
-        intersectionWidth * intersectionHeight;
+    final double intersection = intersectionWidth * intersectionHeight;
 
-    final double union =
-        a.area + b.area - intersection;
+    final double union = a.area + b.area - intersection;
 
     if (union <= 0) {
       return 0.0;
@@ -456,208 +418,133 @@ class _MainAppState extends State<MainApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text(
-            "YOLOv11 Detection",
-          ),
-        ),
-        body: Column(
-          children: [
-            // --------------------------------------------------
-            // BUTTON
-            // --------------------------------------------------
+    return Scaffold(
+      appBar: AppBar(title: const Text("YOLOv11 Detection")),
+      body: Column(
+        children: [
+          // --------------------------------------------------
+          // BUTTON
+          // --------------------------------------------------
 
-            Padding(
-              padding: const EdgeInsets.all(8),
-              child: Row(
-                mainAxisAlignment:
-                    MainAxisAlignment.spaceEvenly,
-                children: [
-                  ElevatedButton(
-                    onPressed: () {
-                      pickImage(
-                        ImageSource.gallery,
-                      );
-                    },
-                    child: const Text(
-                      "Gallery",
-                    ),
-                  ),
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                ElevatedButton(
+                  onPressed: () {
+                    pickImage(ImageSource.gallery);
+                  },
+                  child: const Text("Gallery"),
+                ),
 
-                  ElevatedButton(
-                    onPressed: () {
-                      pickImage(
-                        ImageSource.camera,
-                      );
-                    },
-                    child: const Text(
-                      "Camera",
-                    ),
-                  ),
-                ],
-              ),
+                ElevatedButton(
+                  onPressed: () {
+                    pickImage(ImageSource.camera);
+                  },
+                  child: const Text("Camera"),
+                ),
+              ],
             ),
+          ),
 
-            // --------------------------------------------------
-            // IMAGE + BOX
-            // --------------------------------------------------
+          // --------------------------------------------------
+          // IMAGE + BOX
+          // --------------------------------------------------
+          Expanded(
+            child: _image == null
+                ? const Center(child: Text("No Image"))
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      final double widgetWidth = constraints.maxWidth;
 
-            Expanded(
-              child: _image == null
-                  ? const Center(
-                      child: Text(
-                        "No Image",
-                      ),
-                    )
-                  : LayoutBuilder(
-                      builder: (
-                        context,
-                        constraints,
-                      ) {
-                        final double widgetWidth =
-                            constraints.maxWidth;
+                      final double widgetHeight = constraints.maxHeight;
 
-                        final double widgetHeight =
-                            constraints.maxHeight;
+                      final double imageAspect = originalWidth / originalHeight;
 
-                        final double imageAspect =
-                            originalWidth /
-                                originalHeight;
+                      final double widgetAspect = widgetWidth / widgetHeight;
 
-                        final double widgetAspect =
-                            widgetWidth /
-                                widgetHeight;
+                      double displayWidth;
+                      double displayHeight;
 
-                        double displayWidth;
-                        double displayHeight;
+                      double offsetX = 0;
+                      double offsetY = 0;
 
-                        double offsetX = 0;
-                        double offsetY = 0;
+                      if (imageAspect > widgetAspect) {
+                        displayWidth = widgetWidth;
 
-                        if (imageAspect >
-                            widgetAspect) {
-                          displayWidth =
-                              widgetWidth;
+                        displayHeight = widgetWidth / imageAspect;
 
-                          displayHeight =
-                              widgetWidth /
-                                  imageAspect;
+                        offsetY = (widgetHeight - displayHeight) / 2;
+                      } else {
+                        displayHeight = widgetHeight;
 
-                          offsetY =
-                              (widgetHeight -
-                                      displayHeight) /
-                                  2;
-                        } else {
-                          displayHeight =
-                              widgetHeight;
+                        displayWidth = widgetHeight * imageAspect;
 
-                          displayWidth =
-                              widgetHeight *
-                                  imageAspect;
+                        offsetX = (widgetWidth - displayWidth) / 2;
+                      }
 
-                          offsetX =
-                              (widgetWidth -
-                                      displayWidth) /
-                                  2;
-                        }
+                      final double scaleX = displayWidth / originalWidth;
 
-                        final double scaleX =
-                            displayWidth /
-                                originalWidth;
+                      final double scaleY = displayHeight / originalHeight;
 
-                        final double scaleY =
-                            displayHeight /
-                                originalHeight;
+                      return Stack(
+                        children: [
+                          // IMAGE
+                          Positioned(
+                            left: 0,
+                            top: 0,
+                            width: widgetWidth,
+                            height: widgetHeight,
+                            child: Image.file(_image!, fit: BoxFit.contain),
+                          ),
 
-                        return Stack(
-                          children: [
-                            // IMAGE
-                            Positioned(
-                              left: 0,
-                              top: 0,
-                              width: widgetWidth,
-                              height: widgetHeight,
-                              child: Image.file(
-                                _image!,
-                                fit: BoxFit.contain,
-                              ),
-                            ),
+                          // BOXES
+                          ...detections.map((d) {
+                            final String label = d.classIndex < labels.length
+                                ? labels[d.classIndex]
+                                : "class_${d.classIndex}";
 
-                            // BOXES
-                            ...detections.map(
-                              (d) {
-                                final String label =
-                                    d.classIndex <
-                                            labels.length
-                                        ? labels[
-                                            d.classIndex]
-                                        : "class_${d.classIndex}";
-
-                                return Positioned(
-                                  left: d.left *
-                                          scaleX +
-                                      offsetX,
-                                  top: d.top *
-                                          scaleY +
-                                      offsetY,
-                                  width: d.w *
-                                      scaleX,
-                                  height: d.h *
-                                      scaleY,
+                            return Positioned(
+                              left: d.left * scaleX + offsetX,
+                              top: d.top * scaleY + offsetY,
+                              width: d.w * scaleX,
+                              height: d.h * scaleY,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: Colors.red,
+                                    width: 2,
+                                  ),
+                                ),
+                                child: Align(
+                                  alignment: Alignment.topLeft,
                                   child: Container(
-                                    decoration:
-                                        BoxDecoration(
-                                      border:
-                                          Border.all(
-                                        color:
-                                            Colors.red,
-                                        width: 2,
-                                      ),
+                                    color: Colors.red,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                      vertical: 2,
                                     ),
-                                    child: Align(
-                                      alignment:
-                                          Alignment
-                                              .topLeft,
-                                      child:
-                                          Container(
-                                        color:
-                                            Colors.red,
-                                        padding:
-                                            const EdgeInsets
-                                                .symmetric(
-                                          horizontal: 4,
-                                          vertical: 2,
-                                        ),
-                                        child: Text(
-                                          "$label "
-                                          "${(d.confidence * 100).toStringAsFixed(1)}%",
-                                          style:
-                                              const TextStyle(
-                                            color:
-                                                Colors.white,
-                                            fontSize:
-                                                12,
-                                            fontWeight:
-                                                FontWeight
-                                                    .bold,
-                                          ),
-                                        ),
+                                    child: Text(
+                                      "$label "
+                                      "${(d.confidence * 100).toStringAsFixed(1)}%",
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                   ),
-                                );
-                              },
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-            ),
-          ],
-        ),
+                                ),
+                              ),
+                            );
+                          }),
+                        ],
+                      );
+                    },
+                  ),
+          ),
+        ],
       ),
     );
   }
@@ -688,18 +575,13 @@ class Detection {
 
   // x,y = CENTER
 
-  double get left =>
-      x - (w / 2);
+  double get left => x - (w / 2);
 
-  double get top =>
-      y - (h / 2);
+  double get top => y - (h / 2);
 
-  double get right =>
-      x + (w / 2);
+  double get right => x + (w / 2);
 
-  double get bottom =>
-      y + (h / 2);
+  double get bottom => y + (h / 2);
 
-  double get area =>
-      max(0, w) * max(0, h);
+  double get area => max(0, w) * max(0, h);
 }

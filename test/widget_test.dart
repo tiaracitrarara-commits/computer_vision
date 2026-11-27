@@ -8,7 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:tflite/aplikasi_yolo/main.dart';
+import 'package:tflite/aplikasi_yolo/yolo.dart';
 
 void main() {
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
