@@ -4,6 +4,7 @@ import '../../core/app_constants.dart';
 import '../../core/app_theme.dart';
 import '../../models/app_user.dart';
 import '../../widgets/gradient_header.dart';
+import '../../widgets/quiz_exit.dart';
 
 class UserOverviewScreen extends StatefulWidget {
   const UserOverviewScreen({
@@ -34,12 +35,12 @@ class _UserOverviewScreenState extends State<UserOverviewScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Beranda')),
+      appBar: AppBar(leading: const QuizBackButton(), title: const Text('Beranda')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         children: <Widget>[
           GradientHeader(
-            title: 'Halo, ${widget.user.name.split(' ').first}',
+            title: 'Halo, ${widget.user.name.trim().split(' ').first}',
             subtitle: widget.user.dashboardTitle,
             icon: Icons.rocket_launch_rounded,
             trailing: Container(
@@ -49,6 +50,7 @@ class _UserOverviewScreenState extends State<UserOverviewScreen> {
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   const Icon(Icons.stars_rounded, color: Colors.amber, size: 20),
                   const SizedBox(width: 6),
@@ -87,7 +89,8 @@ class _UserOverviewScreenState extends State<UserOverviewScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      const Text('Jumlah pertanyaan', style: TextStyle(fontWeight: FontWeight.w700)),
+                      const Flexible(child: Text('Jumlah pertanyaan', overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w700))),
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                         decoration: BoxDecoration(color: AppTheme.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),

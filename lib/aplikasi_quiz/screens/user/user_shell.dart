@@ -4,6 +4,7 @@ import '../../models/app_user.dart';
 import '../../models/quiz_attempt.dart';
 import '../../services/quiz_service.dart';
 import '../../widgets/profile_panel.dart';
+import '../../widgets/quiz_exit.dart';
 import '../quiz/quiz_screen.dart';
 import 'history_screen.dart';
 import 'user_overview_screen.dart';
@@ -12,12 +13,10 @@ class UserShell extends StatefulWidget {
   const UserShell({
     super.key,
     required this.user,
-    required this.onLogout,
     required this.onSwitchRole,
   });
 
   final RegularUser user;
-  final Future<void> Function() onLogout;
   final Future<void> Function(UserRole) onSwitchRole;
 
   @override
@@ -72,10 +71,9 @@ class _UserShellState extends State<UserShell> {
       UserOverviewScreen(user: widget.user, onStartQuiz: _startQuiz),
       HistoryScreen(userId: widget.user.id!, refreshToken: _refreshToken),
       Scaffold(
-        appBar: AppBar(title: const Text('Profil')),
+        appBar: AppBar(leading: const QuizBackButton(), title: const Text('Profil')),
         body: ProfilePanel(
           user: widget.user,
-          onLogout: widget.onLogout,
           onSwitchRole: widget.onSwitchRole,
         ),
       ),

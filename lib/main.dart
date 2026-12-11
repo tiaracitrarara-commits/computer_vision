@@ -2,8 +2,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'app_menu_screen.dart';
-import 'aplikasi_elektro/firebase/login_screen.dart';
-import 'aplikasi_elektro/firebase/auth_service.dart';
+import 'login_screen.dart';
+import 'auth_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +18,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Elektro',
+      title: 'UTS',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'auth_service.dart';
-import 'home_screen.dart';
+import 'app_menu_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -14,11 +14,11 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  final _auth = AuthService();
-
   bool _isLoading = false;
   bool _obscurePassword = true;
   String? _errorMessage;
+
+  final _auth = AuthService();
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
@@ -30,28 +30,22 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       await _auth.signInWithEmailAndPassword(
-        email: _emailController.text.trim(),
+        email: _emailController.text,
         password: _passwordController.text,
       );
 
       if (!mounted) return;
 
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => const HomeScreen(),
-        ),
+        MaterialPageRoute(builder: (_) => const AppMenuScreen()),
       );
     } catch (e) {
-      if (!mounted) return;
-
       setState(() {
         _errorMessage = e.toString();
       });
     } finally {
       if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
+        setState(() => _isLoading = false);
       }
     }
   }
@@ -71,25 +65,23 @@ class _LoginScreenState extends State<LoginScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 32,
-                vertical: 24,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
               child: Form(
                 key: _formKey,
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // Logo / Title
                     const Icon(
-                      Icons.electric_bolt_rounded,
+                      Icons.apps_rounded,
                       size: 80,
                       color: Colors.amber,
                     ),
                     const SizedBox(height: 16),
-
                     const Text(
-                      'Elektro',
+                      'UAS PBO APP',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 42,
@@ -98,15 +90,15 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-
                     Text(
-                      'Manajemen listrik pintar',
+                      'Tiara Citra Lestari - 1062558\nYopa Pitra Ramadhani - 1062560',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 16,
                         color: Colors.grey.shade600,
                       ),
                     ),
+
                     const SizedBox(height: 48),
 
                     // Email
@@ -124,22 +116,18 @@ class _LoginScreenState extends State<LoginScreen> {
                         fillColor: Colors.grey.shade50,
                       ),
                       validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
+                        if (value == null || value.isEmpty) {
                           return 'Masukkan email';
                         }
-
-                        final email = value.trim();
-                        final emailRegex = RegExp(
-                          r'^[\w.-]+@([\w-]+\.)+[A-Za-z]{2,}$',
-                        );
-
-                        if (!emailRegex.hasMatch(email)) {
+                        if (!RegExp(
+                          r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                        ).hasMatch(value)) {
                           return 'Email tidak valid';
                         }
-
                         return null;
                       },
                     ),
+
                     const SizedBox(height: 20),
 
                     // Password
@@ -158,9 +146,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 : Icons.visibility_off_outlined,
                           ),
                           onPressed: () {
-                            setState(() {
-                              _obscurePassword = !_obscurePassword;
-                            });
+                            setState(
+                              () => _obscurePassword = !_obscurePassword,
+                            );
                           },
                         ),
                         border: OutlineInputBorder(
@@ -173,35 +161,29 @@ class _LoginScreenState extends State<LoginScreen> {
                         if (value == null || value.isEmpty) {
                           return 'Masukkan password';
                         }
-
                         if (value.length < 6) {
                           return 'Minimal 6 karakter';
                         }
-
                         return null;
                       },
                     ),
+
                     const SizedBox(height: 12),
 
                     if (_errorMessage != null) ...[
                       Text(
                         _errorMessage!,
-                        style: const TextStyle(
-                          color: Colors.red,
-                          fontSize: 14,
-                        ),
+                        style: const TextStyle(color: Colors.red, fontSize: 14),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 12),
                     ],
 
-                    // Tombol login
+                    // Login Button
                     FilledButton.tonal(
                       onPressed: _isLoading ? null : _login,
                       style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 16,
-                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -221,32 +203,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                    ),
-                    const SizedBox(height: 24),
-
-                    // Daftar akun
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          'Belum punya akun? ',
-                          style: TextStyle(
-                            color: Colors.grey.shade700,
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Fitur register sedang dikembangkan',
-                                ),
-                              ),
-                            );
-                          },
-                          child: const Text('Daftar'),
-                        ),
-                      ],
                     ),
                   ],
                 ),

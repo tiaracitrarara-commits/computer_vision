@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-
+import 'auth_service.dart';
 import 'aplikasi_quiz/app.dart';
 import 'aplikasi_quiz/services/database_service.dart';
-import 'aplikasi_elektro/firebase/home_screen.dart';
+import 'home_screen.dart';
 import 'aplikasi_yolo/yolo.dart';
+import 'login_screen.dart';
 
 class AppMenuScreen extends StatelessWidget {
   const AppMenuScreen({super.key});
@@ -16,13 +17,42 @@ class AppMenuScreen extends StatelessWidget {
     try {
       await DatabaseService.instance.database;
       if (!context.mounted) return;
-      _openApp(context, const QuizPboApp());
+      _openApp(
+        context,
+        QuizPboApp(onExit: () => Navigator.of(context).pop()),
+      );
     } catch (error) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Gagal membuka aplikasi Quiz: $error')),
       );
     }
+  }
+
+  Future<void> _logout(BuildContext context) async {
+    final bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: const Text('Keluar?'),
+        content: const Text('Anda akan keluar dari akun.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pushReplacement(
+              dialogContext,
+              MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+            ),
+            child: const Text('Keluar', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    // StreamBuilder di main.dart otomatis menampilkan halaman login.
+    await AuthService().signOut();
   }
 
   @override
@@ -32,6 +62,13 @@ class AppMenuScreen extends StatelessWidget {
         title: const Text('Menu Aplikasi'),
         automaticallyImplyLeading: false,
         centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: 'Keluar dari akun',
+            icon: const Icon(Icons.logout),
+            onPressed: () => _logout(context),
+          ),
+        ],
       ),
       body: SafeArea(
         child: Center(

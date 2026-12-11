@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/app_user.dart';
 import '../../services/database_service.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/quiz_exit.dart';
 
 class UserListScreen extends StatefulWidget {
   const UserListScreen({super.key});
@@ -30,6 +31,7 @@ class _UserListScreenState extends State<UserListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: const QuizBackButton(),
         title: const Text('Daftar Akun'),
         actions: <Widget>[IconButton(onPressed: _refresh, icon: const Icon(Icons.refresh_rounded))],
       ),

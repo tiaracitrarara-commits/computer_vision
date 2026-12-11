@@ -32,12 +32,16 @@ class StatCard extends StatelessWidget {
               child: Icon(icon, color: accent),
             ),
             const SizedBox(height: 18),
-            Text(
-              value,
-              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+              ),
             ),
             const SizedBox(height: 4),
-            Text(label, style: Theme.of(context).textTheme.bodyMedium),
+            Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodyMedium),
           ],
         ),
       ),

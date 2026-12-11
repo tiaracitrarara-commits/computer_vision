@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/app_user.dart';
 import '../../widgets/profile_panel.dart';
+import '../../widgets/quiz_exit.dart';
 import 'admin_overview_screen.dart';
 import 'question_list_screen.dart';
 import 'user_list_screen.dart';
@@ -10,12 +11,10 @@ class AdminShell extends StatefulWidget {
   const AdminShell({
     super.key,
     required this.user,
-    required this.onLogout,
     required this.onSwitchRole,
   });
 
   final AppUser user;
-  final Future<void> Function() onLogout;
   final Future<void> Function(UserRole) onSwitchRole;
 
   @override
@@ -42,10 +41,9 @@ class _AdminShellState extends State<AdminShell> {
       QuestionListScreen(onChanged: _onQuestionChanged),
       const UserListScreen(),
       Scaffold(
-        appBar: AppBar(title: const Text('Profil Admin')),
+        appBar: AppBar(leading: const QuizBackButton(), title: const Text('Profil Admin')),
         body: ProfilePanel(
           user: widget.user,
-          onLogout: widget.onLogout,
           onSwitchRole: widget.onSwitchRole,
         ),
       ),

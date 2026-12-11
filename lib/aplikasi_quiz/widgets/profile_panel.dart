@@ -6,12 +6,10 @@ class ProfilePanel extends StatelessWidget {
   const ProfilePanel({
     super.key,
     required this.user,
-    required this.onLogout,
     required this.onSwitchRole,
   });
 
   final AppUser user;
-  final Future<void> Function() onLogout;
   final Future<void> Function(UserRole) onSwitchRole;
 
   @override
@@ -121,21 +119,6 @@ class ProfilePanel extends StatelessWidget {
                 ? 'Masuk sebagai Pengguna'
                 : 'Masuk sebagai Admin',
           ),
-        ),
-        const SizedBox(height: 12),
-        OutlinedButton.icon(
-          onPressed: () async {
-            try {
-              await onLogout();
-            } catch (error) {
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Gagal keluar dari akun: $error')),
-              );
-            }
-          },
-          icon: const Icon(Icons.logout_rounded),
-          label: const Text('Keluar dari Akun'),
         ),
       ],
     );

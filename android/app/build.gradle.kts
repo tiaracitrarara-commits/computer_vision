@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.pertemuann8"
+    namespace = "com.polman.elektro"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 

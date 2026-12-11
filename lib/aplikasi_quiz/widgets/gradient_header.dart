@@ -54,6 +54,8 @@ class GradientHeader extends StatelessWidget {
               children: <Widget>[
                 Text(
                   title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 22,

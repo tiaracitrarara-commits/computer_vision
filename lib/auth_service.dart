@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
@@ -23,9 +24,11 @@ class AuthService {
       throw 'Terjadi kesalahan. Coba lagi nanti.';
     }
   }
+
   Future<void> signOut() async {
-  await _auth.signOut();
+    await _auth.signOut();
   }
+
   String _mapFirebaseError(String code) {
     switch (code) {
       case 'user-not-found':

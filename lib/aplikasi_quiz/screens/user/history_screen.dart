@@ -4,6 +4,7 @@ import '../../core/app_theme.dart';
 import '../../models/quiz_attempt.dart';
 import '../../services/database_service.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/quiz_exit.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({
@@ -44,6 +45,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: const QuizBackButton(),
         title: const Text('Riwayat Kuis'),
         actions: <Widget>[IconButton(onPressed: _load, icon: const Icon(Icons.refresh_rounded))],
       ),
@@ -94,7 +96,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             children: <Widget>[
                               Text('Nilai ${attempt.grade}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                               const SizedBox(height: 5),
-                              Text('${attempt.correctAnswers}/${attempt.totalQuestions} benar • ${attempt.points} poin'),
+                              Text('${attempt.correctAnswers}/${attempt.totalQuestions} benar • ${attempt.points} poin', maxLines: 2, overflow: TextOverflow.ellipsis),
                               const SizedBox(height: 5),
                               Text(_formatDate(attempt.completedAt), style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
                             ],

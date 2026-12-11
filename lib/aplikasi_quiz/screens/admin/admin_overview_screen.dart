@@ -5,6 +5,7 @@ import '../../models/app_user.dart';
 import '../../models/dashboard_stats.dart';
 import '../../services/database_service.dart';
 import '../../widgets/gradient_header.dart';
+import '../../widgets/quiz_exit.dart';
 import '../../widgets/stat_card.dart';
 
 class AdminOverviewScreen extends StatefulWidget {
@@ -50,6 +51,7 @@ class _AdminOverviewScreenState extends State<AdminOverviewScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: const QuizBackButton(),
         title: const Text('Dashboard Admin'),
         actions: <Widget>[IconButton(onPressed: _load, icon: const Icon(Icons.refresh_rounded))],
       ),
@@ -74,7 +76,7 @@ class _AdminOverviewScreenState extends State<AdminOverviewScreen> {
                   crossAxisCount: MediaQuery.sizeOf(context).width > 700 ? 4 : 2,
                   mainAxisSpacing: 12,
                   crossAxisSpacing: 12,
-                  childAspectRatio: 1.05,
+                  childAspectRatio: 0.95,
                   children: <Widget>[
                     StatCard(label: 'Pengguna', value: '${stats.users}', icon: Icons.group_rounded, accent: AppTheme.primary),
                     StatCard(label: 'Pertanyaan', value: '${stats.questions}', icon: Icons.quiz_rounded, accent: AppTheme.secondary),

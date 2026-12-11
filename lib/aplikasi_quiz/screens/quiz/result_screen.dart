@@ -60,7 +60,7 @@ class ResultScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 22),
-                      Text(_headline(attempt.score), style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900)),
+                      Text(_headline(attempt.score), textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900)),
                       const SizedBox(height: 8),
                       Text(_message(attempt.score), textAlign: TextAlign.center, style: const TextStyle(height: 1.5)),
                     ],
@@ -92,10 +92,10 @@ class ResultScreen extends StatelessWidget {
                         backgroundColor: (correct ? AppTheme.secondary : AppTheme.danger).withValues(alpha: 0.12),
                         child: Icon(correct ? Icons.check_rounded : Icons.close_rounded, color: correct ? AppTheme.secondary : AppTheme.danger),
                       ),
-                      title: Text('Soal ${index + 1}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                      title: Text('Soal ${index + 1}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800)),
                       subtitle: Text(question.text, maxLines: 2, overflow: TextOverflow.ellipsis),
                       children: <Widget>[
-                        Align(alignment: Alignment.centerLeft, child: Text(question.text, style: const TextStyle(fontWeight: FontWeight.w800, height: 1.4))),
+                        Align(alignment: Alignment.centerLeft, child: Text(question.text, softWrap: true, style: const TextStyle(fontWeight: FontWeight.w800, height: 1.4))),
                         const SizedBox(height: 12),
                         _AnswerLine(label: 'Jawabanmu', value: selected == null ? 'Tidak dijawab' : question.options[selected], color: correct ? AppTheme.secondary : AppTheme.danger),
                         const SizedBox(height: 8),
@@ -159,8 +159,11 @@ class _ResultMetric extends StatelessWidget {
           children: <Widget>[
             Icon(icon, color: color),
             const SizedBox(height: 10),
-            Text(value, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-            Text(label),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(value, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+            ),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
           ],
         ),
       ),
@@ -180,7 +183,7 @@ class _AnswerLine extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        SizedBox(width: 112, child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700))),
+        SizedBox(width: 104, child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700))),
         Expanded(child: Text(value, style: TextStyle(color: color, fontWeight: FontWeight.w800))),
       ],
     );

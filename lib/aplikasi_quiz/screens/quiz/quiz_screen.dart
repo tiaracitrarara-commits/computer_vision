@@ -41,6 +41,16 @@ class _QuizScreenState extends State<QuizScreen> {
     return result ?? false;
   }
 
+  Future<void> _back() async {
+    if (_submitting) return;
+    if (_session.isFirst) {
+      final bool exit = await _confirmExit();
+      if (exit && mounted) Navigator.of(context).pop();
+      return;
+    }
+    setState(() => _session.previous());
+  }
+
   Future<void> _nextOrFinish() async {
     if (_session.currentSelection == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pilih satu jawaban terlebih dahulu.')));
@@ -79,19 +89,28 @@ class _QuizScreenState extends State<QuizScreen> {
       canPop: false,
       onPopInvokedWithResult: (bool didPop, Object? result) async {
         if (didPop) return;
-        final bool exit = await _confirmExit();
-        if (exit && context.mounted) Navigator.of(context).pop();
+        await _back();
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text('Soal ${_session.currentIndex + 1} dari ${_session.totalQuestions}'),
+          title: Text('Soal ${_session.currentIndex + 1} dari ${_session.totalQuestions}', overflow: TextOverflow.ellipsis),
           leading: IconButton(
-            icon: const Icon(Icons.close_rounded),
-            onPressed: () async {
-              final bool exit = await _confirmExit();
-              if (exit && mounted) Navigator.of(context).pop();
-            },
+            tooltip: 'Kembali',
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: _back,
           ),
+          actions: <Widget>[
+            IconButton(
+              tooltip: 'Keluar',
+              icon: const Icon(Icons.close_rounded),
+              onPressed: _submitting
+                  ? null
+                  : () async {
+                      final bool exit = await _confirmExit();
+                      if (exit && mounted) Navigator.of(context).pop();
+                    },
+            ),
+          ],
         ),
         body: SafeArea(
           child: Column(
@@ -114,12 +133,13 @@ class _QuizScreenState extends State<QuizScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         spacing: 8,
                         runSpacing: 8,
                         children: <Widget>[
-                          Chip(avatar: const Icon(Icons.category_outlined, size: 18), label: Text(question.category)),
-                          Chip(avatar: const Icon(Icons.signal_cellular_alt_rounded, size: 18), label: Text(question.difficulty)),
-                          Chip(avatar: const Icon(Icons.tune_rounded, size: 18), label: Text(question.typeLabel)),
+                          Chip(avatar: const Icon(Icons.category_outlined, size: 18), label: Text(question.category, overflow: TextOverflow.ellipsis)),
+                          Chip(avatar: const Icon(Icons.signal_cellular_alt_rounded, size: 18), label: Text(question.difficulty, overflow: TextOverflow.ellipsis)),
+                          Chip(avatar: const Icon(Icons.tune_rounded, size: 18), label: Text(question.typeLabel, overflow: TextOverflow.ellipsis)),
                         ],
                       ),
                       const SizedBox(height: 20),
@@ -202,22 +222,29 @@ class _QuizScreenState extends State<QuizScreen> {
                 ),
                 child: Row(
                   children: <Widget>[
-                    if (!_session.isFirst)
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _submitting ? null : () => setState(() => _session.previous()),
-                          icon: const Icon(Icons.arrow_back_rounded),
-                          label: const Text('Sebelumnya'),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _submitting ? null : _back,
+                        icon: const Icon(Icons.arrow_back_rounded),
+                        label: Text(
+                          _session.isFirst ? 'Keluar' : 'Kembali',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    if (!_session.isFirst) const SizedBox(width: 12),
+                    ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: FilledButton.icon(
                         onPressed: _submitting ? null : _nextOrFinish,
                         icon: _submitting
                             ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
                             : Icon(_session.isLast ? Icons.flag_rounded : Icons.arrow_forward_rounded),
-                        label: Text(_session.isLast ? 'Selesaikan' : 'Berikutnya'),
+                        label: Text(
+                          _session.isLast ? 'Selesaikan' : 'Berikutnya',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
                   ],

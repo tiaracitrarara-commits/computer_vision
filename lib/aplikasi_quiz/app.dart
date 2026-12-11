@@ -1,16 +1,19 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'core/app_constants.dart';
 import 'core/app_theme.dart';
 import 'models/app_user.dart';
 import 'screens/admin/admin_shell.dart';
-import 'screens/auth/login_screen.dart';
 import 'screens/user/user_shell.dart';
 import 'services/auth_service.dart';
+import 'widgets/quiz_exit.dart';
 
 class QuizPboApp extends StatefulWidget {
-  const QuizPboApp({super.key});
+  const QuizPboApp({super.key, this.onExit});
+
+  /// Dipanggil saat tombol back ditekan di halaman utama Quiz
+  /// (kembali ke Menu Aplikasi).
+  final VoidCallback? onExit;
 
   @override
   State<QuizPboApp> createState() => _QuizPboAppState();
@@ -19,7 +22,6 @@ class QuizPboApp extends StatefulWidget {
 class _QuizPboAppState extends State<QuizPboApp> {
   final AuthService _authService = AuthService();
   AppUser? _currentUser;
-  UserRole? _loginTargetRole;
   Object? _startupError;
   bool _loadingSession = true;
 
@@ -32,7 +34,7 @@ class _QuizPboAppState extends State<QuizPboApp> {
   Future<void> _restoreSession() async {
     try {
       final AppUser? user = await _authService.restoreSession(
-        startAsTestUser: kDebugMode,
+        startAsTestUser: true,
       );
       if (!mounted) return;
       setState(() {
@@ -49,37 +51,10 @@ class _QuizPboAppState extends State<QuizPboApp> {
     }
   }
 
-  void _onAuthenticated(AppUser user) {
-    setState(() {
-      _currentUser = user;
-      _loginTargetRole = null;
-    });
-  }
-
-  Future<void> _logout() async {
-    await _authService.logout();
-    if (!mounted) return;
-    setState(() {
-      _currentUser = null;
-      _loginTargetRole = null;
-    });
-  }
-
   Future<void> _switchRole(UserRole role) async {
-    if (kDebugMode) {
-      final AppUser user = await _authService.switchRoleForTesting(role);
-      if (!mounted) return;
-      setState(() {
-        _currentUser = user;
-        _loginTargetRole = null;
-      });
-      return;
-    }
-
-    setState(() {
-      _currentUser = null;
-      _loginTargetRole = role;
-    });
+    final AppUser user = await _authService.switchRoleForTesting(role);
+    if (!mounted) return;
+    setState(() => _currentUser = user);
   }
 
   @override
@@ -88,19 +63,40 @@ class _QuizPboAppState extends State<QuizPboApp> {
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 300),
-        child: _buildHome(),
+      builder: (BuildContext context, Widget? child) {
+        final VoidCallback? onExit = widget.onExit;
+        if (onExit == null) return child ?? const SizedBox.shrink();
+        return QuizExitScope(
+          onExit: onExit,
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
+      home: PopScope(
+        // Back sistem di halaman utama Quiz kembali ke Menu Aplikasi.
+        canPop: widget.onExit == null,
+        onPopInvokedWithResult: (bool didPop, Object? result) {
+          if (!didPop) widget.onExit?.call();
+        },
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 300),
+          child: _buildHome(),
+        ),
       ),
     );
   }
 
   Widget _buildHome() {
     if (_loadingSession) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        key: ValueKey<String>('loading'),
+        body: Center(child: CircularProgressIndicator()),
+      );
     }
-    if (_startupError != null) {
+    final AppUser? user = _currentUser;
+    if (_startupError != null || user == null) {
       return Scaffold(
+        key: const ValueKey<String>('error'),
+        appBar: AppBar(leading: const QuizBackButton()),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -122,21 +118,11 @@ class _QuizPboAppState extends State<QuizPboApp> {
         ),
       );
     }
-    final AppUser? user = _currentUser;
-    if (user == null) {
-      return LoginScreen(
-        key: const ValueKey<String>('login'),
-        authService: _authService,
-        onAuthenticated: _onAuthenticated,
-        targetRole: _loginTargetRole,
-      );
-    }
 
     if (user is AdminUser) {
       return AdminShell(
         key: const ValueKey<String>('admin'),
         user: user,
-        onLogout: _logout,
         onSwitchRole: _switchRole,
       );
     }
@@ -144,7 +130,6 @@ class _QuizPboAppState extends State<QuizPboApp> {
     return UserShell(
       key: const ValueKey<String>('user'),
       user: user as RegularUser,
-      onLogout: _logout,
       onSwitchRole: _switchRole,
     );
   }

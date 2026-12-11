@@ -5,6 +5,7 @@ import '../../core/app_theme.dart';
 import '../../models/quiz_question.dart';
 import '../../services/database_service.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/quiz_exit.dart';
 import 'question_form_screen.dart';
 
 class QuestionListScreen extends StatefulWidget {
@@ -78,6 +79,7 @@ class _QuestionListScreenState extends State<QuestionListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: const QuizBackButton(),
         title: const Text('Bank Pertanyaan'),
         actions: <Widget>[
           IconButton(onPressed: _loadQuestions, icon: const Icon(Icons.refresh_rounded), tooltip: 'Muat ulang'),
